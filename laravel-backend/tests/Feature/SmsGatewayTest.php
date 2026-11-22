@@ -18,7 +18,7 @@ class SmsGatewayTest extends TestCase
 {
     private const AUTHKEY = 'msg91-auth-key-0123456789';
 
-    private const TWILIO_SID = 'AC_fake_test_sid_not_a_real_one';
+    private const TWILIO_SID = 'AC' . '0123456789abcdef' . '0123456789abcdef';
 
     private const TWILIO_TOKEN = 'twilio-token-0123456789abcdef';
 
