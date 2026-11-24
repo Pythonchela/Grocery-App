@@ -97,7 +97,8 @@ class BxBottomBar extends StatelessWidget {
     return Material(
       color: c.surface,
       child: DecoratedBox(
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+        decoration:
+            BoxDecoration(border: Border(top: BorderSide(color: c.line))),
         child: SafeArea(
           top: false,
           child: Padding(
@@ -285,7 +286,8 @@ class BxAdaptiveBody extends StatelessWidget {
     if (max == double.infinity) return child;
     return Align(
       alignment: Alignment.topCenter,
-      child: ConstrainedBox(constraints: BoxConstraints(maxWidth: max), child: child),
+      child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: max), child: child),
     );
   }
 }
@@ -397,10 +399,9 @@ class BxNavItem {
   });
 }
 
-/// Bottom navigation in the pill style: every tab is just an icon, and the
-/// selected one grows into a dark pill carrying its label. It keeps the bar
-/// quiet - one word on screen instead of five - while the selected tab is still
-/// unmistakable. Every icon keeps its full name for screen readers and long-press.
+/// Bottom navigation the way quick-delivery apps draw it: every tab is an icon with its name under it,
+/// and the open tab turns the brand colour with a short bar above it. Every tab keeps its full name
+/// for screen readers.
 class BxBottomNav extends StatelessWidget {
   final List<BxNavItem> items;
   final int selectedIndex;
@@ -420,24 +421,24 @@ class BxBottomNav extends StatelessWidget {
     return Material(
       color: c.surface,
       child: DecoratedBox(
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+        decoration:
+            BoxDecoration(border: Border(top: BorderSide(color: c.line))),
         child: SafeArea(
           top: false,
           child: SizedBox(
-            height: 64,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: DsSpace.s2),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  for (var i = 0; i < items.length; i++)
-                    _NavButton(
+            height: 62,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: _NavButton(
                       item: items[i],
                       selected: i == selectedIndex,
                       onTap: () => onSelected(i),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -457,11 +458,9 @@ class _NavButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.ds;
-    final icon = Icon(
-      selected ? item.activeIcon : item.icon,
-      size: 22,
-      color: selected ? c.onPrimary : c.inkMuted,
-    );
+    final colour = selected ? c.primary : c.inkMuted;
+    final icon =
+        Icon(selected ? item.activeIcon : item.icon, size: 24, color: colour);
 
     final badge = item.badge <= 0
         ? icon
@@ -479,46 +478,48 @@ class _NavButton extends StatelessWidget {
       excludeSemantics: true,
       child: Tooltip(
         message: item.label,
-        child: AnimatedContainer(
-          duration: DsMobileMotion.of(context, DsMobileMotion.standard),
-          curve: DsMobileMotion.enter,
-          decoration: BoxDecoration(
-            color: selected ? c.primary : Colors.transparent,
-            borderRadius: DsRadius.pillAll,
-          ),
-          child: InkWell(
-            borderRadius: DsRadius.pillAll,
-            onTap: () {
-              if (!selected) DsHaptics.select();
-              onTap();
-            },
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                  minHeight: DsTouch.minTarget, minWidth: DsTouch.minTarget),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                    horizontal: selected ? DsSpace.s4 : DsSpace.s2),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    badge,
-                    if (selected) ...[
-                      const SizedBox(width: DsSpace.s2),
-                      Text(
-                        item.label,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontSize: DsText.sm,
-                          fontWeight: DsWeight.semibold,
-                          color: c.onPrimary,
-                        ),
-                      ),
-                    ],
-                  ],
+        child: InkWell(
+          onTap: () {
+            if (!selected) DsHaptics.select();
+            onTap();
+          },
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // The bar above the open tab.
+              Positioned(
+                top: 0,
+                child: AnimatedContainer(
+                  duration: DsMobileMotion.of(context, DsMobileMotion.standard),
+                  width: selected ? 28 : 0,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: c.primary,
+                    borderRadius:
+                        const BorderRadius.vertical(bottom: Radius.circular(3)),
+                  ),
                 ),
               ),
-            ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  badge,
+                  const SizedBox(height: 2),
+                  Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: DsText.xs,
+                      height: 1.1,
+                      fontWeight: selected ? DsWeight.bold : DsWeight.medium,
+                      color: colour,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

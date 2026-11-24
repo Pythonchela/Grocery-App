@@ -45,7 +45,7 @@ android {
 
     defaultConfig {
         // Change this per client: it identifies the app on the phone and in the Play Store.
-        applicationId = "in.haatvia.shop"
+        applicationId = "in.haatvia.food"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

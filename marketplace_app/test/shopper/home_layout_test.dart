@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -101,6 +102,8 @@ void main() {
       await finishLoad(tester);
 
       expect(find.text('Diwali sale'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Popular right now'), 300,
+          scrollable: find.byType(Scrollable).first);
       expect(find.text('Popular right now'), findsOneWidget);
     }, () => client);
   });

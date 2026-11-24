@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:marketplace_app/widgets/quick_home.dart';
 import 'package:marketplace_app/design/theme.dart';
 import 'package:marketplace_app/data/store_config.dart';
 import 'package:marketplace_app/state/app_state.dart';
@@ -85,6 +86,9 @@ http.Response response(Object? data, {int status = 200}) =>
 
 Future<void> resetState() async {
   AppState.staggerStartup = false;
+  // Timers that never stop would keep a test from settling.
+  QuickSearchBar.cycles = false;
+  QuickBanner.autoplay = false;
   await initializeDateFormatting('en_IN');
   SharedPreferences.setMockInitialValues({});
   await AppState.instance.load();

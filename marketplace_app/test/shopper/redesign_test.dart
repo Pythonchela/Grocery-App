@@ -36,7 +36,7 @@ void main() {
           icon: Icons.shopping_bag_outlined, activeIcon: Icons.shopping_bag, label: 'Cart', badge: 3),
     ];
 
-    testWidgets('only the selected tab shows its name, the rest are icons',
+    testWidgets('every tab shows its name under its icon, the open one in the brand colour',
         (tester) async {
       phone(tester);
       await tester.pumpWidget(app(Scaffold(
@@ -45,7 +45,8 @@ void main() {
       )));
 
       expect(find.text('Categories'), findsOneWidget);
-      expect(find.text('Home'), findsNothing);
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('Cart'), findsOneWidget);
       expect(find.byTooltip('Home'), findsOneWidget);
       expect(find.byTooltip('Cart'), findsOneWidget);
     });
