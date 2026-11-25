@@ -1,4 +1,4 @@
-export const metadata = { title: "You're offline | Haatvia" };
+export const metadata = { title: "You're offline | Grozi" };
 
 export default function OfflinePage() {
   return (

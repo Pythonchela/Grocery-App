@@ -7,8 +7,8 @@ Writes:
   store/                         Play Store icon (512), feature graphic (1024x500)
   ../public/                     the website's favicon and app icons
 
-The mark is the initials in the display font on the brand's colours. Change a colour,
-a name or the initials below and run it again.
+The mark is the Grozi shopping bag (public/brand/grozi-mark.png) on a soft green tile. Change the
+picture, a colour or the name below and run it again.
 """
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -18,15 +18,19 @@ ROOT = os.path.dirname(HERE)  # marketplace_app/
 WEB = os.path.join(os.path.dirname(ROOT), 'public')
 FONT = os.path.join(ROOT, 'assets', 'fonts', 'Outfit-ExtraBold.ttf')
 
-INK = (17, 24, 39)        # tokens: primary / inverse
-ACCENT = (26, 86, 255)    # tokens: accent
+INK = (17, 24, 39)
+GREEN = (27, 122, 27)      # the logo's deep green
+ORANGE = (245, 130, 32)    # the logo's orange
+TILE = (240, 248, 236)     # the soft green behind the bag
 WHITE = (255, 255, 255)
+BAG = Image.open(os.path.join(WEB, 'brand', 'grozi-mark.png')).convert('RGBA')
 
 APPS = {
     'main': dict(
-        name='Haatvia',
-        tagline='Shop everything you love',
-        background=ACCENT,
+        name='Grozi',
+        tagline='Freshness at your doorstep',
+        background=TILE,
+        feature_background=GREEN,
         tag=None,
         tag_color=None,
     ),
@@ -55,22 +59,11 @@ def mark(size, app, *, rounded, safe=1.0, transparent_bg=False):
         else:
             d.rectangle([0, 0, s, s], fill=app['background'] + (255,))
 
-    has_tag = app['tag'] is not None
-    text_h = 0.46 * safe
-    f = font(s * text_h)
-    w = d.textlength('HV', font=f)
-    top = s * ((0.10 if has_tag else 0.22) + (1 - safe) * 0.5)
-    d.text(((s - w) / 2, top), 'HV', font=f, fill=WHITE + (255,))
-
-    if has_tag:
-        bx0, bx1 = s * (0.5 - 0.36 * safe), s * (0.5 + 0.36 * safe)
-        by0 = s * (0.5 + 0.18 * safe)
-        by1 = s * (0.5 + 0.36 * safe)
-        d.rounded_rectangle([int(bx0), int(by0), int(bx1), int(by1)], radius=int(s * 0.05 * safe),
-                            fill=app['tag_color'] + (255,))
-        f2 = font(s * 0.115 * safe)
-        w2 = d.textlength(app['tag'], font=f2)
-        d.text(((s - w2) / 2, by0 + (by1 - by0) * 0.12), app['tag'], font=f2, fill=WHITE + (255,))
+    # The bag, centred, as large as the safe area allows.
+    room = s * 0.80 * safe
+    scale = min(room / BAG.width, room / BAG.height)
+    bag = BAG.resize((max(1, int(BAG.width * scale)), max(1, int(BAG.height * scale))), Image.LANCZOS)
+    img.alpha_composite(bag, ((s - bag.width) // 2, (s - bag.height) // 2))
 
     return img.resize((size, size), Image.LANCZOS)
 
@@ -116,10 +109,10 @@ def store_images(flavor, app):
 
     # Feature graphic: 1024x500.
     w, h = 1024 * SS, 500 * SS
-    img = Image.new('RGB', (w, h), app['background'])
+    img = Image.new('RGB', (w, h), app.get('feature_background', app['background']))
     d = ImageDraw.Draw(img)
-    # a soft band of the opposite colour along the bottom, so it is not a flat slab
-    band = ACCENT if app['background'] == INK else INK
+    # a band of the logo's orange along the bottom, so it is not a flat slab
+    band = ORANGE
     d.rectangle([0, int(h * 0.86), w, h], fill=band)
 
     tile = 300 * SS
@@ -140,7 +133,7 @@ def store_images(flavor, app):
     sub = h * 0.085
     while d.textlength(app['tagline'], font=font(sub)) > room:
         sub *= 0.95
-    d.text((x, int(h * 0.56)), app['tagline'], font=font(sub), fill=(220, 228, 255) if app['background'] == ACCENT else (200, 208, 224))
+    d.text((x, int(h * 0.56)), app['tagline'], font=font(sub), fill=(220, 240, 220))
     save(img.resize((1024, 500), Image.LANCZOS), os.path.join(out, 'feature-graphic-1024x500.png'))
 
 

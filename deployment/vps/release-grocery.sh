@@ -2,7 +2,7 @@
 # Puts a new version of the Grocery app live. Run as root ON the VPS after setup-grocery.sh.
 #
 #   BASE_HOST=46-202-164-8.sslip.io bash release-grocery.sh <id> <backend.tar.gz> <web.tar.gz> [--seed]
-#   Optional: LEGAL_NAME="Haatvia Food" and CONTACT_EMAIL=you@example.com set who the privacy policy speaks for.
+#   Optional: LEGAL_NAME="Grozi" and CONTACT_EMAIL=you@example.com set who the privacy policy speaks for.
 #
 # Builds beside the live version and switches at the end; the previous release is kept for rollback.
 # Everything runs as the unprivileged "grocery" user inside /var/www/grocery.
@@ -25,7 +25,7 @@ ENV_FILE="$ROOT/shared/.env"
 if [ ! -f "$ENV_FILE" ]; then
   umask 077
   cat > "$ENV_FILE" <<EOF
-APP_NAME="Haatvia Food"
+APP_NAME="${LEGAL_NAME:-Grozi}"
 APP_ENV=production
 APP_KEY=
 APP_DEBUG=false
@@ -76,7 +76,7 @@ cd "$W"
 rm -rf laravel-backend marketplace_app
 as_app nice -n 15 npm ci --no-audit --no-fund
   as_app env NEXT_PUBLIC_API_URL="https://${API_HOST}/api/v1" NEXT_PUBLIC_SITE_URL="https://${WEB_HOST}" \
-  NEXT_PUBLIC_LEGAL_NAME="${LEGAL_NAME:-Haatvia Food}" NEXT_PUBLIC_LEGAL_SITE="${WEB_HOST}" ${CONTACT_EMAIL:+NEXT_PUBLIC_LEGAL_EMAIL="$CONTACT_EMAIL"} \
+  NEXT_PUBLIC_LEGAL_NAME="${LEGAL_NAME:-Grozi}" NEXT_PUBLIC_LEGAL_SITE="${WEB_HOST}" ${CONTACT_EMAIL:+NEXT_PUBLIC_LEGAL_EMAIL="$CONTACT_EMAIL"} \
   NODE_OPTIONS=--max-old-space-size=1536 nice -n 15 npm run build
 ln -sfn "$W" "$ROOT/web.new" && mv -T "$ROOT/web.new" "$ROOT/web"
 systemctl enable grocery-web.service >/dev/null 2>&1 || true

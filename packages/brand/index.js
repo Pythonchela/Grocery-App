@@ -16,29 +16,30 @@ const base = {
   id: 'base',
 
   // Identity
-  name: 'Haatvia',
-  nameUpper: 'HAATVIA',
-  nameDisplay: 'HAAT', // logo text before the accent part
-  nameAccent: 'VIA', // rendered in the accent colour
-  logoInitials: 'HV',
-  tagline: 'SHOP ONLINE',
+  name: 'Grozi',
+  nameUpper: 'GROZI',
+  nameDisplay: 'GRO', // logo text before the accent part
+  nameAccent: 'ZI', // rendered in the accent colour
+  logoInitials: 'GZ',
+  tagline: 'FRESHNESS AT YOUR DOORSTEP',
   editionLabel: "Spring '26 Edition",
-  appStoreName: 'Haatvia App Store',
-  devDomain: 'Haatvia.dev',
+  appStoreName: 'Grozi App Store',
+  devDomain: 'Grozi.dev',
 
   // Legal & contact
-  legalEntity: 'Haatvia',
-  domain: 'rentalmoney.in',
+  legalEntity: 'Grozi',
+  domain: 'grocery.46-202-164-8.sslip.io', // the temporary address; set the real domain when there is one
   supportEmail: 'solutionsintellihive@gmail.com',
-  grievanceOfficer: 'Grievance Officer, Haatvia',
+  grievanceOfficer: 'Grievance Officer, Grozi',
 
   // Product surface names
-  walletName: 'Haatvia Wallet',
-  loyaltyName: 'Haatvia Points',
-  responseLabel: 'Haatvia Response', // shown above an admin reply to a review
+  walletName: 'Grozi Wallet',
+  loyaltyName: 'Grozi Points',
+  responseLabel: 'Grozi Response', // shown above an admin reply to a review
 
   // Storage key prefix. Namespaced per brand so two brands served from the same
-  // origin can't read each other's session.
+  // origin can't read each other's session. Kept as it was when the app was renamed, so
+  // nobody is signed out and no cart is lost.
   storageNamespace: 'haatvia',
 
   // Currency & locale
@@ -58,15 +59,15 @@ const base = {
 
 /** Registered brands. Add an entry to launch a differently-branded app. */
 const brands = {
-  haatvia: { ...base, id: 'haatvia' },
+  grozi: { ...base, id: 'grozi' },
 };
 
 /**
  * Resolve a brand by id, falling back to the default.
  * Set NEXT_PUBLIC_BRAND to switch a deployment without a code change.
  */
-export function getBrand(id = process.env.NEXT_PUBLIC_BRAND || 'haatvia') {
-  return brands[id] || brands.haatvia;
+export function getBrand(id = process.env.NEXT_PUBLIC_BRAND || 'grozi') {
+  return brands[id] || brands.grozi;
 }
 
 export const brand = getBrand();
@@ -74,16 +75,16 @@ export const brand = getBrand();
 /** SEO metadata derived from whichever brand is active. */
 export function getSeo(b = brand) {
   return {
-    title: `${b.name} | Online Shop`,
+    title: `${b.name} | Grocery, Fruits, Vegetables & Daily Essentials`,
     description:
-      'Shop authentic Indian ethnic wear, electronics, footwear and artisanal decor with instant UPI payments, video reels, vernacular voice search and verified reviews.',
-    keywords: `${b.name}, Indian marketplace, B2C shopping India, UPI checkout, verified reviews`,
+      'Fresh groceries, fruits, vegetables and daily essentials delivered to your doorstep, with food made to order. Freshness at your doorstep.',
+    keywords: `${b.name}, grocery delivery, fruits, vegetables, daily essentials, food delivery, online grocery India`,
     og: {
-      title: `${b.name} | Online Shop`,
-      description: 'Video-first shopping and express delivery across India.',
+      title: `${b.name} | Freshness at your doorstep`,
+      description: 'Groceries, fruits, vegetables and daily essentials, delivered fresh.',
       url: `https://${b.domain}`,
       siteName: b.name,
-      imageAlt: `${b.name} online shop`,
+      imageAlt: `${b.name}: grocery, fruits, vegetables and daily essentials`,
     },
   };
 }

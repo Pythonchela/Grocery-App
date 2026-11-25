@@ -3,23 +3,23 @@
 // Brand identity, projected for Flutter. Same reason as the colours: a second
 // hand-maintained copy of a legal entity name is one copy too many.
 class DsBrand {
-  static const String id = 'haatvia';
-  static const String name = 'Haatvia';
-  static const String nameUpper = 'HAATVIA';
-  static const String nameDisplay = 'HAAT';
-  static const String nameAccent = 'VIA';
-  static const String logoInitials = 'HV';
-  static const String tagline = 'SHOP ONLINE';
+  static const String id = 'grozi';
+  static const String name = 'Grozi';
+  static const String nameUpper = 'GROZI';
+  static const String nameDisplay = 'GRO';
+  static const String nameAccent = 'ZI';
+  static const String logoInitials = 'GZ';
+  static const String tagline = 'FRESHNESS AT YOUR DOORSTEP';
   static const String editionLabel = 'Spring \'26 Edition';
-  static const String appStoreName = 'Haatvia App Store';
-  static const String devDomain = 'Haatvia.dev';
-  static const String legalEntity = 'Haatvia';
-  static const String domain = 'rentalmoney.in';
+  static const String appStoreName = 'Grozi App Store';
+  static const String devDomain = 'Grozi.dev';
+  static const String legalEntity = 'Grozi';
+  static const String domain = 'grocery.46-202-164-8.sslip.io';
   static const String supportEmail = 'solutionsintellihive@gmail.com';
-  static const String grievanceOfficer = 'Grievance Officer, Haatvia';
-  static const String walletName = 'Haatvia Wallet';
-  static const String loyaltyName = 'Haatvia Points';
-  static const String responseLabel = 'Haatvia Response';
+  static const String grievanceOfficer = 'Grievance Officer, Grozi';
+  static const String walletName = 'Grozi Wallet';
+  static const String loyaltyName = 'Grozi Points';
+  static const String responseLabel = 'Grozi Response';
   static const String storageNamespace = 'haatvia';
   static const String currency = 'INR';
   static const String currencySymbol = '₹';

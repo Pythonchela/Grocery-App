@@ -118,18 +118,15 @@ export default function Navbar({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap sm:gap-5">
         {/* Brand logo */}
         <Link href="/" className="flex shrink-0 items-center gap-2 group">
+          {/* The logo an admin uploaded, otherwise the shipped one: the bag on phones, the full wordmark beside it. */}
           {logoUrl ? (
-            <img src={logoUrl} alt="" className="w-10 h-10 object-contain" />
+            <img src={logoUrl} alt={brand.name} className="h-10 w-auto max-w-[160px] object-contain" />
           ) : (
-            <div className="w-10 h-10 rounded-card bg-inverse p-0.5 shadow-subtle">
-              <div className="w-full h-full bg-surface rounded-[14px] flex items-center justify-center font-black text-ink text-xl tracking-wider">
-                {brand.logoInitials.charAt(0)}<span className="text-danger">{brand.logoInitials.charAt(1)}</span>
-              </div>
-            </div>
+            <>
+              <img src="/brand/grozi-mark.png" alt={brand.name} className="h-10 w-auto sm:hidden" />
+              <img src="/brand/grozi-wordmark.png" alt={brand.name} className="hidden h-11 w-auto sm:block" />
+            </>
           )}
-          <span className="hidden sm:block font-black text-2xl tracking-tight text-ink">
-            {brand.nameDisplay}<span className="text-danger">{brand.nameAccent}</span>
-          </span>
         </Link>
 
         {/* How soon, and the way into the categories */}
