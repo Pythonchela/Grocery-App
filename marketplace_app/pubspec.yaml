@@ -1,7 +1,7 @@
 name: marketplace_app
 description: "Haatvia marketplace — Flutter client for the shared Laravel API."
 publish_to: 'none'
-version: 1.0.2+4
+version: 1.0.3+5
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
