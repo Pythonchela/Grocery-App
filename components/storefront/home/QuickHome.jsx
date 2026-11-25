@@ -28,7 +28,8 @@ export function readyRange(products) {
 }
 
 /** True when most of a category's goods are dishes, so they are shown as dish cards. */
-const looksLikeFood = (items) => items.length > 0 && items.filter((p) => p.diet).length * 2 >= items.length;
+// Fruit and milk carry a veg mark too, but they are ready in minutes, so they stay on the shelf.
+const looksLikeFood = (items) => items.length > 0 && items.filter((p) => p.diet && prepOf(p) >= 15).length * 2 >= items.length;
 
 const catImage = (c) => c.coverImageUrl || c.imageUrl || null;
 

@@ -148,109 +148,184 @@ class _HomeScreenState extends State<HomeScreen> {
           color: c.accent,
           child: CustomScrollView(
             slivers: [
+              // The yellow header scrolls away with the page; only the search box stays pinned.
               SliverAppBar(
                 pinned: true,
-                backgroundColor: c.highlight,
-                foregroundColor: c.onHighlight,
+                backgroundColor: Color.lerp(c.highlight, c.canvas, 0.6),
                 surfaceTintColor: Colors.transparent,
-                systemOverlayStyle: SystemUiOverlayStyle.dark,
-                toolbarHeight: 78,
-                titleSpacing: DsSpace.s4,
-                flexibleSpace: DecoratedBox(decoration: quickHeaderDecoration(c), child: const SizedBox.expand()),
-                title: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '${DsBrand.name} delivery in',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: DsText.sm, fontWeight: DsWeight.semibold, color: c.onHighlight),
-                    ),
-                    Text(
-                      readyRange([..._featured, ..._trending]) ?? 'minutes',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: DsFont.display,
-                        fontSize: 28,
-                        height: 1.1,
-                        fontWeight: DsWeight.black,
-                        color: c.onHighlight,
-                      ),
-                    ),
-                    if (AppState.instance.isSignedIn && (AppState.instance.user?.name ?? '').trim().isNotEmpty)
-                      InkWell(
-                        onTap: () => Navigator.of(context)
-                            .push(MaterialPageRoute(builder: (_) => const AddressScreen())),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                'Deliver to ${AppState.instance.user!.name.trim().split(RegExp(r'\s+')).first}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: DsText.xs, fontWeight: DsWeight.semibold, color: c.onHighlight),
+                systemOverlayStyle: SystemUiOverlayStyle.dark
+                    .copyWith(statusBarColor: Colors.transparent),
+                automaticallyImplyLeading: false,
+                toolbarHeight: 0,
+                expandedHeight: 62 + 56,
+                flexibleSpace: DecoratedBox(
+                  decoration: quickHeaderDecoration(c),
+                  child: LayoutBuilder(builder: (context, box) {
+                    // The title fades out as the header slides up, so it never sits under the status bar.
+                    final collapsed = MediaQuery.paddingOf(context).top + 56;
+                    final show =
+                        ((box.maxHeight - collapsed) / 62).clamp(0.0, 1.0);
+                    return Opacity(
+                      opacity: show,
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            left: DsSpace.s4,
+                            right: DsSpace.s3,
+                            bottom: 56,
+                            height: 62,
+                            // A fixed-height header: its words grow only a little with the system font.
+                            child: MediaQuery.withClampedTextScaling(
+                              maxScaleFactor: 1.1,
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          '${DsBrand.name} delivery in',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                              fontSize: DsText.xs,
+                                              fontWeight: DsWeight.semibold,
+                                              color: c.onHighlight),
+                                        ),
+                                        Text(
+                                          readyRange([
+                                                ..._featured,
+                                                ..._trending
+                                              ]) ??
+                                              'minutes',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontFamily: DsFont.display,
+                                            fontSize: 24,
+                                            height: 1.1,
+                                            fontWeight: DsWeight.black,
+                                            color: c.onHighlight,
+                                          ),
+                                        ),
+                                        if (AppState.instance.isSignedIn &&
+                                            (AppState.instance.user?.name ?? '')
+                                                .trim()
+                                                .isNotEmpty)
+                                          InkWell(
+                                            onTap: () => Navigator.of(context)
+                                                .push(MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        const AddressScreen())),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Flexible(
+                                                  child: Text(
+                                                    'Deliver to ${AppState.instance.user!.name.trim().split(RegExp(r'\s+')).first}',
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                        fontSize: 11,
+                                                        fontWeight:
+                                                            DsWeight.semibold,
+                                                        color: c.onHighlight),
+                                                  ),
+                                                ),
+                                                Icon(Icons.keyboard_arrow_down,
+                                                    size: 14,
+                                                    color: c.onHighlight),
+                                              ],
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  // Order and delivery news live behind the bell; the dot says
+                                  // there is something unread.
+                                  AnimatedBuilder(
+                                    animation: AppState.instance,
+                                    builder: (context, _) => IconButton.filled(
+                                      visualDensity: VisualDensity.compact,
+                                      style: IconButton.styleFrom(
+                                        backgroundColor:
+                                            Colors.white.withValues(alpha: 0.6),
+                                        foregroundColor: c.onHighlight,
+                                      ),
+                                      tooltip: AppState.instance
+                                                  .unreadNotifications >
+                                              0
+                                          ? 'Notifications (${AppState.instance.unreadNotifications} unread)'
+                                          : 'Notifications',
+                                      icon: Badge(
+                                        isLabelVisible: AppState
+                                                .instance.unreadNotifications >
+                                            0,
+                                        smallSize: 8,
+                                        backgroundColor: c.danger,
+                                        child: const Icon(
+                                            Icons.notifications_none,
+                                            size: 22),
+                                      ),
+                                      onPressed: () async {
+                                        await Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                                builder: (_) =>
+                                                    const NotificationsScreen()));
+                                        AppState.instance.refreshUnread();
+                                      },
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            Icon(Icons.keyboard_arrow_down, size: 16, color: c.onHighlight),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                  ],
+                    );
+                  }),
                 ),
-                actions: [
-                  // Order and delivery news live behind the bell; the dot says
-                  // there is something unread.
-                  AnimatedBuilder(
-                    animation: AppState.instance,
-                    builder: (context, _) => Padding(
-                      padding: const EdgeInsets.only(right: DsSpace.s3),
-                      child: IconButton.filled(
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.white.withValues(alpha: 0.6),
-                          foregroundColor: c.onHighlight,
-                        ),
-                        tooltip: AppState.instance.unreadNotifications > 0
-                            ? 'Notifications (${AppState.instance.unreadNotifications} unread)'
-                            : 'Notifications',
-                        icon: Badge(
-                          isLabelVisible: AppState.instance.unreadNotifications > 0,
-                          smallSize: 8,
-                          backgroundColor: c.danger,
-                          child: const Icon(Icons.notifications_none),
-                        ),
-                        onPressed: () async {
-                          await Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) => const NotificationsScreen()));
-                          AppState.instance.refreshUnread();
-                        },
+                bottom: PreferredSize(
+                  preferredSize: const Size.fromHeight(56),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                        DsSpace.s4, 0, DsSpace.s4, 10),
+                    child: QuickSearchBar(
+                      hints: [
+                        ...{
+                          for (final p in [..._featured, ..._trending])
+                            p.title.replaceFirst('Sample: ', '')
+                        }.take(5),
+                      ],
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const SearchScreen()),
                       ),
                     ),
                   ),
-                ],
-                bottom: PreferredSize(
-                  preferredSize: const Size.fromHeight(60 + 64),
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(DsSpace.s4, 0, DsSpace.s4, DsSpace.s2),
-                        child: QuickSearchBar(
-                          hints: [
-                            ...{for (final p in [..._featured, ..._trending]) p.title.replaceFirst('Sample: ', '')}.take(5),
-                          ],
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => const SearchScreen()),
-                          ),
-                        ),
-                      ),
-                      QuickTabs(
-                        categories: _categories,
-                        selected: _tab,
-                        onSelected: (category) => setState(() => _tab = category),
-                      ),
-                    ],
+                ),
+              ),
+              // The aisle tabs scroll away with the header.
+              SliverToBoxAdapter(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color.lerp(c.highlight, c.canvas, 0.6)!,
+                        c.canvas
+                      ],
+                    ),
+                  ),
+                  child: QuickTabs(
+                    categories: _categories,
+                    selected: _tab,
+                    onSelected: (category) => setState(() => _tab = category),
                   ),
                 ),
               ),
@@ -296,21 +371,29 @@ class _HomeScreenState extends State<HomeScreen> {
   /// admin has no layout, and what follows a layout that shows no products.
   List<Widget> _catalogueSlivers({required bool withReels}) {
     bool keep(Product p) =>
-        !(_vegOnly && (p.diet == 'non_veg' || p.diet == 'egg')) && !(_offersOnly && p.discount <= 0);
+        !(_vegOnly && (p.diet == 'non_veg' || p.diet == 'egg')) &&
+        !(_offersOnly && p.discount <= 0);
 
     // A new shop has no sales to rank yet, so its first items stand in: ADD is always on the home page.
     // What sells first, topped up from the rest of the shop so the rail is never one lonely card.
     final seen = <String>{};
-    final popular = [..._trending, ..._featured].where((p) => seen.add(p.id)).take(10).where(keep).toList();
+    final popular = [..._trending, ..._featured]
+        .where((p) => seen.add(p.id))
+        .take(10)
+        .where(keep)
+        .toList();
     final forYou = _forYou.where(keep).toList();
     final shown = _featured.where(keep).toList();
     final byCategory = <Category, List<Product>>{
       for (final category in _categories)
         if (_tab == null || _tab!.slug == category.slug)
-          category: shown.where((p) => p.categoryName == category.name).toList(),
+          category:
+              shown.where((p) => p.categoryName == category.name).toList(),
     };
-    void open(Category category) => Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => CategoryScreen(category: category, siblings: _categories)));
+    void open(Category category) =>
+        Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) =>
+                CategoryScreen(category: category, siblings: _categories)));
 
     // The banner: what is on offer, then a slide for each category that has a picture.
     final deals = shown.where((p) => p.discount >= 10 && p.inStock).toList()
@@ -318,15 +401,27 @@ class _HomeScreenState extends State<HomeScreen> {
     final eta = readyRange([..._featured, ..._trending]);
     final slides = <QuickSlide>[
       QuickSlide(
-        title: deals.isEmpty ? 'Fresh, fast and at your door' : 'Great prices, every day',
-        subtitle: eta == null ? 'Order now and track it live' : 'Delivered in $eta',
+        title: deals.isEmpty
+            ? 'Fresh, fast and at your door'
+            : 'Great prices, every day',
+        subtitle:
+            eta == null ? 'Order now and track it live' : 'Delivered in $eta',
         button: 'Order now',
         upTo: deals.isEmpty ? null : deals.first.discount,
-        imageUrl: (deals.isEmpty ? shown : deals).where((p) => p.hasPhoto).firstOrNull?.image,
-        colours: const [Color(0xFF0A5C16), Color(0xFF0C831F), Color(0xFF2FA84A)],
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SearchScreen())),
+        imageUrl: (deals.isEmpty ? shown : deals)
+            .where((p) => p.hasPhoto)
+            .firstOrNull
+            ?.image,
+        colours: const [
+          Color(0xFF0A5C16),
+          Color(0xFF0C831F),
+          Color(0xFF2FA84A)
+        ],
+        onTap: () => Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const SearchScreen())),
       ),
-      for (final (i, category) in _categories.where((c) => c.imageUrl != null).take(3).indexed)
+      for (final (i, category)
+          in _categories.where((c) => c.imageUrl != null).take(3).indexed)
         QuickSlide(
           title: category.name,
           subtitle: 'Browse everything in ${category.name}',
@@ -353,21 +448,33 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       if (_tab == null) ...[
-        const SliverToBoxAdapter(child: QuickHeading(title: 'Shop by category')),
-        SliverToBoxAdapter(child: QuickCategoryGrid(categories: _categories, onSelected: open)),
-        SliverToBoxAdapter(child: QuickSection(title: 'Popular right now', products: popular, onTap: _openProduct)),
+        const SliverToBoxAdapter(
+            child: QuickHeading(title: 'Shop by category')),
+        SliverToBoxAdapter(
+            child:
+                QuickCategoryGrid(categories: _categories, onSelected: open)),
+        SliverToBoxAdapter(
+            child: QuickSection(
+                title: 'Popular right now',
+                products: popular,
+                onTap: _openProduct)),
       ],
       if (withReels && _hasReels)
         SliverToBoxAdapter(
           child: ReelsPromo(
-            section: const HomeSection(id: 'reels', type: HomeSectionType.reels),
+            section:
+                const HomeSection(id: 'reels', type: HomeSectionType.reels),
             onOpen: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const ReelsScreen()),
             ),
           ),
         ),
       if (_tab == null)
-        SliverToBoxAdapter(child: QuickSection(title: 'Picked for you', products: forYou, onTap: _openProduct)),
+        SliverToBoxAdapter(
+            child: QuickSection(
+                title: 'Picked for you',
+                products: forYou,
+                onTap: _openProduct)),
       if (_tab == null)
         for (final entry in byCategory.entries)
           SliverToBoxAdapter(
@@ -407,13 +514,15 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.all(DsSpace.s8),
             child: Center(
               child: Text('Nothing matches those filters right now.',
-                  style: TextStyle(fontSize: DsText.sm, color: context.ds.inkMuted)),
+                  style: TextStyle(
+                      fontSize: DsText.sm, color: context.ds.inkMuted)),
             ),
           ),
         ),
       const SliverToBoxAdapter(child: SizedBox(height: DsSpace.s10)),
     ];
   }
+
   /// The home page as the admin laid it out, section by section.
   List<Widget> _sectionSlivers() {
     final slivers = <Widget>[];
@@ -507,7 +616,6 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     };
   }
-
 }
 
 class _HomeSkeleton extends StatelessWidget {

@@ -56,23 +56,23 @@ class CartBar extends StatelessWidget {
                   }
                 },
                 child: Container(
-                  height: 56,
+                  height: 48,
                   padding: const EdgeInsets.only(left: DsSpace.s2, right: DsSpace.s2),
                   child: Row(
                     children: [
                       // Up to three pictures of what is in the cart, overlapping.
                       SizedBox(
                         width: 28.0 + 20 * (lines.take(3).length - 1).clamp(0, 2),
-                        height: 40,
+                        height: 34,
                         child: Stack(
                           children: [
                             for (var i = 0; i < lines.take(3).length; i++)
                               Positioned(
                                 left: i * 20.0,
                                 child: Container(
-                                  width: 36,
-                                  height: 36,
-                                  margin: const EdgeInsets.only(top: 2),
+                                  width: 32,
+                                  height: 32,
+                                  margin: const EdgeInsets.only(top: 1),
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     shape: BoxShape.circle,
@@ -107,10 +107,10 @@ class CartBar extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        width: 36,
-                        height: 36,
+                        width: 30,
+                        height: 30,
                         decoration: BoxDecoration(color: c.onAccent.withValues(alpha: 0.2), shape: BoxShape.circle),
-                        child: Icon(Icons.chevron_right, size: 22, color: c.onAccent),
+                        child: Icon(Icons.chevron_right, size: 20, color: c.onAccent),
                       ),
                     ],
                   ),

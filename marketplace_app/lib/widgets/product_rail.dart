@@ -6,7 +6,7 @@ import 'product_card.dart';
 
 /// A horizontally scrolling row of product cards.
 class ProductRail extends StatelessWidget {
-  static const _cardWidth = 150.0;
+  static const _cardWidth = 116.0;
 
   /// The row's height, which grows with the system text size.
   static double heightFor(BuildContext context) =>
@@ -25,7 +25,7 @@ class ProductRail extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: DsSpace.s4),
         itemCount: products.length,
-        separatorBuilder: (_, __) => const SizedBox(width: DsSpace.s3),
+        separatorBuilder: (_, __) => const SizedBox(width: DsSpace.s2),
         itemBuilder: (context, i) => SizedBox(
           width: _cardWidth,
           child: ProductCardTile(

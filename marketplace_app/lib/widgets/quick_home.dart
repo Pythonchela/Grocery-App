@@ -26,17 +26,24 @@ String? readyRange(Iterable<Product> products) {
   return low == high ? '$low min' : '$low–$high min';
 }
 
-/// True when most of a category's goods are dishes (they carry a veg / non-veg mark), so the page
-/// shows them as dish cards rather than as shelf items.
+/// True when most of a category's goods are dishes made to order (they carry a veg / non-veg mark
+/// and take a while to prepare), so the page shows them as dish cards rather than as shelf items.
+/// Fruit and milk carry a veg mark too, but they are ready in minutes, so they stay on the shelf.
 bool looksLikeFood(List<Product> products) =>
-    products.isNotEmpty && products.where((p) => p.diet != null).length * 2 >= products.length;
+    products.isNotEmpty &&
+    products.where((p) => p.diet != null && p.prepMinutes >= 15).length * 2 >=
+        products.length;
 
 /// The header's colours: the brand's warm yellow fading into the page.
 BoxDecoration quickHeaderDecoration(DsColors c) => BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [c.highlight, c.highlight, Color.lerp(c.highlight, c.canvas, 0.6)!],
+        colors: [
+          c.highlight,
+          c.highlight,
+          Color.lerp(c.highlight, c.canvas, 0.6)!
+        ],
         stops: const [0, 0.55, 1],
       ),
     );
@@ -79,7 +86,9 @@ class _QuickSearchBarState extends State<QuickSearchBar> {
   @override
   Widget build(BuildContext context) {
     final c = context.ds;
-    final hint = widget.hints.isEmpty ? 'Search for products' : 'Search "${widget.hints[_i % widget.hints.length]}"';
+    final hint = widget.hints.isEmpty
+        ? 'Search for products'
+        : 'Search "${widget.hints[_i % widget.hints.length]}"';
     return Semantics(
       button: true,
       label: 'Search',
@@ -91,7 +100,7 @@ class _QuickSearchBarState extends State<QuickSearchBar> {
           borderRadius: BorderRadius.circular(14),
           onTap: widget.onTap,
           child: Container(
-            height: 48,
+            height: 44,
             padding: const EdgeInsets.symmetric(horizontal: DsSpace.s3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
@@ -99,15 +108,17 @@ class _QuickSearchBarState extends State<QuickSearchBar> {
             ),
             child: Row(
               children: [
-                Icon(Icons.search, size: 22, color: c.ink),
-                const SizedBox(width: DsSpace.s3),
+                Icon(Icons.search, size: 20, color: c.ink),
+                const SizedBox(width: DsSpace.s2),
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 350),
                     transitionBuilder: (child, animation) => FadeTransition(
                       opacity: animation,
                       child: SlideTransition(
-                        position: Tween(begin: const Offset(0, 0.4), end: Offset.zero).animate(animation),
+                        position:
+                            Tween(begin: const Offset(0, 0.4), end: Offset.zero)
+                                .animate(animation),
                         child: child,
                       ),
                     ),
@@ -117,7 +128,8 @@ class _QuickSearchBarState extends State<QuickSearchBar> {
                       child: Text(hint,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: DsText.md, color: c.inkSubtle)),
+                          style: TextStyle(
+                              fontSize: DsText.base, color: c.inkSubtle)),
                     ),
                   ),
                 ),
@@ -161,7 +173,7 @@ class QuickToolbar extends StatelessWidget {
           borderRadius: DsRadius.pillAll,
           onTap: onTap,
           child: Container(
-            height: 34,
+            height: 30,
             padding: const EdgeInsets.symmetric(horizontal: DsSpace.s3),
             decoration: BoxDecoration(
               borderRadius: DsRadius.pillAll,
@@ -176,7 +188,7 @@ class QuickToolbar extends StatelessWidget {
                 ],
                 Text(label,
                     style: TextStyle(
-                        fontSize: DsText.sm,
+                        fontSize: DsText.xs,
                         fontWeight: DsWeight.semibold,
                         color: on ? c.accent : c.inkMuted)),
               ],
@@ -195,14 +207,14 @@ class QuickToolbar extends StatelessWidget {
           chip(
             label: 'Veg only',
             on: vegOnly,
-            leading: const DietMark('veg', size: 14),
+            leading: const DietMark('veg', size: 12),
             onTap: () => onVeg(!vegOnly),
           ),
           chip(
             label: 'Offers',
             on: offersOnly,
             leading: Icon(Icons.local_offer_outlined,
-                size: 15, color: offersOnly ? c.accent : c.inkMuted),
+                size: 13, color: offersOnly ? c.accent : c.inkMuted),
             onTap: () => onOffers(!offersOnly),
           ),
         ],
@@ -255,7 +267,8 @@ class _QuickBannerState extends State<QuickBanner> {
     super.initState();
     if (QuickBanner.autoplay) {
       _timer = Timer.periodic(const Duration(seconds: 5), (_) {
-        if (!mounted || widget.slides.length < 2 || !_controller.hasClients) return;
+        if (!mounted || widget.slides.length < 2 || !_controller.hasClients)
+          return;
         _controller.animateToPage((_page + 1) % widget.slides.length,
             duration: const Duration(milliseconds: 450), curve: Curves.easeOut);
       });
@@ -273,14 +286,15 @@ class _QuickBannerState extends State<QuickBanner> {
   Widget build(BuildContext context) {
     final c = context.ds;
     if (widget.slides.isEmpty) return const SizedBox.shrink();
-    final scale = (MediaQuery.textScalerOf(context).scale(12) / 12).clamp(1.0, 1.15);
+    final scale =
+        (MediaQuery.textScalerOf(context).scale(12) / 12).clamp(1.0, 1.15);
 
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.15,
       child: Column(
         children: [
           SizedBox(
-            height: 156 * scale,
+            height: 132 * scale,
             child: PageView.builder(
               controller: _controller,
               itemCount: widget.slides.length,
@@ -347,7 +361,7 @@ class _SlideCard extends StatelessWidget {
                     right: 0,
                     top: 0,
                     bottom: 0,
-                    width: 170,
+                    width: 150,
                     child: ShaderMask(
                       // The picture melts into the colour on its left edge.
                       shaderCallback: (rect) => const LinearGradient(
@@ -358,11 +372,13 @@ class _SlideCard extends StatelessWidget {
                       ).createShader(rect),
                       blendMode: BlendMode.dstIn,
                       child: Image.network(image,
-                          fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                              const SizedBox.shrink()),
                     ),
                   ),
                 Padding(
-                  padding: const EdgeInsets.all(DsSpace.s4),
+                  padding: const EdgeInsets.all(DsSpace.s3),
                   child: Row(
                     children: [
                       Expanded(
@@ -375,7 +391,7 @@ class _SlideCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                     fontFamily: DsFont.display,
-                                    fontSize: DsText.xl,
+                                    fontSize: DsText.lg,
                                     height: 1.1,
                                     fontWeight: DsWeight.black,
                                     color: Colors.white)),
@@ -384,15 +400,19 @@ class _SlideCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                    fontSize: DsText.sm, height: 1.25, color: Colors.white70)),
-                            const SizedBox(height: DsSpace.s3),
+                                    fontSize: DsText.xs,
+                                    height: 1.25,
+                                    color: Colors.white70)),
+                            const SizedBox(height: DsSpace.s2),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: DsSpace.s4, vertical: 8),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: DsSpace.s3, vertical: 6),
                               decoration: BoxDecoration(
-                                  color: c.highlight, borderRadius: BorderRadius.circular(10)),
+                                  color: c.highlight,
+                                  borderRadius: BorderRadius.circular(8)),
                               child: Text(slide.button,
                                   style: TextStyle(
-                                      fontSize: DsText.sm,
+                                      fontSize: DsText.xs,
                                       fontWeight: DsWeight.bold,
                                       color: c.onHighlight)),
                             ),
@@ -400,7 +420,7 @@ class _SlideCard extends StatelessWidget {
                         ),
                       ),
                       // Leaves room for the picture.
-                      const SizedBox(width: 110),
+                      const SizedBox(width: 96),
                     ],
                   ),
                 ),
@@ -409,9 +429,11 @@ class _SlideCard extends StatelessWidget {
                     right: DsSpace.s3,
                     top: DsSpace.s3,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                          color: c.highlight, borderRadius: BorderRadius.circular(10)),
+                          color: c.highlight,
+                          borderRadius: BorderRadius.circular(10)),
                       child: Text('Up to ${slide.upTo}% off',
                           style: TextStyle(
                               fontSize: DsText.xs,
@@ -455,6 +477,8 @@ class QuickCategoryGrid extends StatelessWidget {
       child: LayoutBuilder(builder: (context, box) {
         final tile = (box.maxWidth - DsSpace.s3 * (columns - 1)) / columns;
         return GridView.builder(
+          // No implicit padding: a grid inside a scroll view otherwise adds the status bar's height on top.
+          padding: EdgeInsets.zero,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: categories.length,
@@ -480,16 +504,21 @@ class QuickCategoryGrid extends StatelessWidget {
                         color: _tints[i % _tints.length],
                         borderRadius: BorderRadius.circular(16)),
                     child: image == null
-                        ? Icon(CategoryThumb.icons[category.iconUrl] ?? Icons.category_outlined,
-                            color: c.accent, size: 30)
+                        ? Icon(
+                            CategoryThumb.icons[category.iconUrl] ??
+                                Icons.category_outlined,
+                            color: c.accent,
+                            size: 30)
                         : Padding(
-                            padding: const EdgeInsets.all(6),
+                            padding: const EdgeInsets.all(5),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(11),
                               child: Image.network(image,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) =>
-                                      Icon(Icons.category_outlined, color: c.accent, size: 30)),
+                                  errorBuilder: (_, __, ___) => Icon(
+                                      Icons.category_outlined,
+                                      color: c.accent,
+                                      size: 30)),
                             ),
                           ),
                   ),
@@ -529,17 +558,21 @@ class QuickTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.ds;
-    final scale = (MediaQuery.textScalerOf(context).scale(12) / 12).clamp(1.0, 1.3);
+    final scale =
+        (MediaQuery.textScalerOf(context).scale(12) / 12).clamp(1.0, 1.3);
 
-    Widget tab(Widget face, String label, bool on, VoidCallback onTap, {Key? key}) {
+    Widget tab(Widget face, String label, bool on, VoidCallback onTap,
+        {Key? key}) {
       return InkWell(
         key: key,
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minWidth: 64),
+          constraints: const BoxConstraints(minWidth: 56),
           padding: const EdgeInsets.symmetric(horizontal: DsSpace.s2),
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: on ? c.onHighlight : Colors.transparent, width: 3)),
+            border: Border(
+                bottom: BorderSide(
+                    color: on ? c.onHighlight : Colors.transparent, width: 3)),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -550,9 +583,11 @@ class QuickTabs extends StatelessWidget {
               Text(label,
                   maxLines: 1,
                   style: TextStyle(
-                      fontSize: DsText.xs,
+                      fontSize: 11,
                       fontWeight: on ? DsWeight.black : DsWeight.semibold,
-                      color: on ? c.onHighlight : c.onHighlight.withValues(alpha: 0.72))),
+                      color: on
+                          ? c.onHighlight
+                          : c.onHighlight.withValues(alpha: 0.72))),
             ],
           ),
         ),
@@ -560,32 +595,38 @@ class QuickTabs extends StatelessWidget {
     }
 
     Widget face(Widget child) => Container(
-          width: 30,
-          height: 30,
+          width: 24,
+          height: 24,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.55), shape: BoxShape.circle),
+              color: Colors.white.withValues(alpha: 0.55),
+              shape: BoxShape.circle),
           child: child,
         );
 
     return SizedBox(
-      height: 62 * scale,
+      height: 54 * scale,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: DsSpace.s2),
         children: [
-          tab(face(Icon(Icons.apps_rounded, size: 18, color: c.onHighlight)), 'All', selected == null,
-              () => onSelected(null),
+          tab(face(Icon(Icons.apps_rounded, size: 15, color: c.onHighlight)),
+              'All', selected == null, () => onSelected(null),
               key: const ValueKey('quick-tab-all')),
           for (final category in categories)
             tab(
               face(category.imageUrl == null
-                  ? Icon(CategoryThumb.icons[category.iconUrl] ?? Icons.category_outlined,
-                      size: 18, color: c.onHighlight)
+                  ? Icon(
+                      CategoryThumb.icons[category.iconUrl] ??
+                          Icons.category_outlined,
+                      size: 15,
+                      color: c.onHighlight)
                   : Image.network(category.imageUrl!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
-                          Icon(Icons.category_outlined, size: 18, color: c.onHighlight))),
+                      errorBuilder: (_, __, ___) => Icon(
+                          Icons.category_outlined,
+                          size: 15,
+                          color: c.onHighlight))),
               category.name,
               selected?.slug == category.slug,
               () => onSelected(category),
@@ -603,13 +644,15 @@ class QuickHeading extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onSeeAll;
 
-  const QuickHeading({super.key, required this.title, this.subtitle, this.onSeeAll});
+  const QuickHeading(
+      {super.key, required this.title, this.subtitle, this.onSeeAll});
 
   @override
   Widget build(BuildContext context) {
     final c = context.ds;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(DsSpace.s4, DsSpace.s5, DsSpace.s3, DsSpace.s2),
+      padding: const EdgeInsets.fromLTRB(
+          DsSpace.s4, DsSpace.s4, DsSpace.s3, DsSpace.s2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -620,11 +663,12 @@ class QuickHeading extends StatelessWidget {
                 Text(title,
                     style: TextStyle(
                         fontFamily: DsFont.display,
-                        fontSize: DsText.lg,
+                        fontSize: DsText.md,
                         fontWeight: DsWeight.black,
                         color: c.ink)),
                 if (subtitle != null)
-                  Text(subtitle!, style: TextStyle(fontSize: DsText.xs, color: c.inkMuted)),
+                  Text(subtitle!,
+                      style: TextStyle(fontSize: DsText.xs, color: c.inkMuted)),
               ],
             ),
           ),
@@ -633,12 +677,15 @@ class QuickHeading extends StatelessWidget {
               onTap: onSeeAll,
               borderRadius: BorderRadius.circular(8),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: DsSpace.s2, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: DsSpace.s2, vertical: 6),
                 child: Row(
                   children: [
                     Text('See all',
                         style: TextStyle(
-                            fontSize: DsText.sm, fontWeight: DsWeight.bold, color: c.accent)),
+                            fontSize: DsText.sm,
+                            fontWeight: DsWeight.bold,
+                            color: c.accent)),
                     Icon(Icons.chevron_right, size: 18, color: c.accent),
                   ],
                 ),
@@ -699,19 +746,21 @@ class QuickDishRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (products.isEmpty) return const SizedBox.shrink();
-    final scale = (MediaQuery.textScalerOf(context).scale(12) / 12).clamp(1.0, 1.4);
+    final scale =
+        (MediaQuery.textScalerOf(context).scale(12) / 12).clamp(1.0, 1.4);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         QuickHeading(title: title, subtitle: subtitle, onSeeAll: onSeeAll),
         SizedBox(
-          height: 150 + 86 * scale,
+          height: 128 + 66 * scale,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: DsSpace.s4),
             itemCount: products.length,
             separatorBuilder: (_, __) => const SizedBox(width: DsSpace.s3),
-            itemBuilder: (context, i) => _DishCard(product: products[i], onTap: () => onTap(products[i])),
+            itemBuilder: (context, i) => _DishCard(
+                product: products[i], onTap: () => onTap(products[i])),
           ),
         ),
       ],
@@ -730,10 +779,11 @@ class _DishCard extends StatelessWidget {
     final p = product;
     final name = p.title.replaceFirst('Sample: ', '');
     final soldOut = !p.inStock;
-    final time = p.prepMinutes > 0 ? '${p.prepMinutes}–${p.prepMinutes + 5} mins' : null;
+    final time =
+        p.prepMinutes > 0 ? '${p.prepMinutes}–${p.prepMinutes + 5} mins' : null;
 
     return SizedBox(
-      width: 224,
+      width: 196,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
@@ -741,7 +791,7 @@ class _DishCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: 150,
+              height: 128,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: Stack(
@@ -749,11 +799,14 @@ class _DishCard extends StatelessWidget {
                   children: [
                     ColorFiltered(
                       colorFilter: soldOut
-                          ? const ColorFilter.mode(Colors.grey, BlendMode.saturation)
-                          : const ColorFilter.mode(Colors.transparent, BlendMode.dst),
+                          ? const ColorFilter.mode(
+                              Colors.grey, BlendMode.saturation)
+                          : const ColorFilter.mode(
+                              Colors.transparent, BlendMode.dst),
                       child: Image.network(p.image,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(color: c.surfaceSunken)),
+                          errorBuilder: (_, __, ___) =>
+                              Container(color: c.surfaceSunken)),
                     ),
                     // Dark at the bottom so the price reads on any picture.
                     const DecoratedBox(
@@ -774,7 +827,7 @@ class _DishCard extends StatelessWidget {
                           TextSpan(
                               text: formatMoney(p.price),
                               style: const TextStyle(
-                                  fontSize: DsText.lg,
+                                  fontSize: DsText.md,
                                   fontWeight: DsWeight.black,
                                   color: Colors.white)),
                           if (p.mrp > p.price)
@@ -792,11 +845,12 @@ class _DishCard extends StatelessWidget {
                         left: 0,
                         top: 12,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                               color: c.accent,
-                              borderRadius:
-                                  const BorderRadius.horizontal(right: Radius.circular(6))),
+                              borderRadius: const BorderRadius.horizontal(
+                                  right: Radius.circular(6))),
                           child: Text('${p.discount}% OFF',
                               style: TextStyle(
                                   fontSize: DsText.x2xs,
@@ -817,13 +871,18 @@ class _DishCard extends StatelessWidget {
             const SizedBox(height: DsSpace.s2),
             Row(
               children: [
-                if (p.diet != null) ...[DietMark(p.diet!, size: 14), const SizedBox(width: 6)],
+                if (p.diet != null) ...[
+                  DietMark(p.diet!, size: 14),
+                  const SizedBox(width: 6)
+                ],
                 Expanded(
                   child: Text(name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: DsText.md, fontWeight: DsWeight.bold, color: c.ink)),
+                          fontSize: DsText.base,
+                          fontWeight: DsWeight.bold,
+                          color: c.ink)),
                 ),
               ],
             ),
@@ -834,14 +893,19 @@ class _DishCard extends StatelessWidget {
                   Container(
                     width: 18,
                     height: 18,
-                    decoration: BoxDecoration(color: c.success, shape: BoxShape.circle),
-                    child: const Icon(Icons.star_rounded, size: 12, color: Colors.white),
+                    decoration:
+                        BoxDecoration(color: c.success, shape: BoxShape.circle),
+                    child: const Icon(Icons.star_rounded,
+                        size: 12, color: Colors.white),
                   ),
                   const SizedBox(width: 4),
                   Text(p.rating.toStringAsFixed(1),
                       style: TextStyle(
-                          fontSize: DsText.sm, fontWeight: DsWeight.bold, color: c.ink)),
-                  Text('  •  ', style: TextStyle(fontSize: DsText.sm, color: c.inkMuted)),
+                          fontSize: DsText.sm,
+                          fontWeight: DsWeight.bold,
+                          color: c.ink)),
+                  Text('  •  ',
+                      style: TextStyle(fontSize: DsText.sm, color: c.inkMuted)),
                 ],
                 if (time != null)
                   Flexible(
@@ -849,7 +913,9 @@ class _DishCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: DsText.sm, fontWeight: DsWeight.bold, color: c.ink)),
+                            fontSize: DsText.sm,
+                            fontWeight: DsWeight.bold,
+                            color: c.ink)),
                   ),
               ],
             ),

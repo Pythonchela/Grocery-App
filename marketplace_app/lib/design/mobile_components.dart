@@ -426,7 +426,7 @@ class BxBottomNav extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: SizedBox(
-            height: 62,
+            height: 56,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -460,7 +460,7 @@ class _NavButton extends StatelessWidget {
     final c = context.ds;
     final colour = selected ? c.primary : c.inkMuted;
     final icon =
-        Icon(selected ? item.activeIcon : item.icon, size: 24, color: colour);
+        Icon(selected ? item.activeIcon : item.icon, size: 22, color: colour);
 
     final badge = item.badge <= 0
         ? icon
@@ -511,7 +511,7 @@ class _NavButton extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: DsText.xs,
+                      fontSize: 10.5,
                       height: 1.1,
                       fontWeight: selected ? DsWeight.bold : DsWeight.medium,
                       color: colour,
