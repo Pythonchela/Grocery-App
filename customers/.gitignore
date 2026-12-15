@@ -1,0 +1,5 @@
+# Signing material and passwords never go into git.
+*/key.properties
+*/*.jks
+*/*.keystore
+*/signing/

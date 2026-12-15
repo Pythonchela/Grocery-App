@@ -1,0 +1,6 @@
+# Signing material and builds never go into git. The key lives in GitHub secrets (see README).
+key.properties
+*.jks
+*.keystore
+dist/
+core/

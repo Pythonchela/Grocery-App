@@ -1,0 +1,66 @@
+# Builds this customer's app: the shared Grozi code at the version named in customer.json ("core"),
+# with this customer's name, logo, colours and addresses applied. Nothing else needs to change per customer.
+name: Build app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  FLUTTER_VERSION: "3.41.8"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: This customer's files
+        uses: actions/checkout@v4
+
+      - name: Which core version
+        id: core
+        run: |
+          echo "repo=$(node -p "require('./customer.json').core.repo")" >> "$GITHUB_OUTPUT"
+          echo "ref=$(node -p "require('./customer.json').core.ref")" >> "$GITHUB_OUTPUT"
+
+      - name: The shared Grozi code, at that version
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.core.outputs.repo }}
+          ref: ${{ steps.core.outputs.ref }}
+          token: ${{ secrets.CORE_REPO_TOKEN }}
+          path: core
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Build the app bundle and APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: node core/tools/customer.mjs build --dir . --out dist
+
+      - name: Keep the finished files
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.event.repository.name }}-app
+          path: dist/
+          retention-days: 30

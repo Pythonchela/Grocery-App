@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Puts a Grozi backend release on a Hostinger shared-hosting PHP site, inside that site's own folder.
 #
-#   bash prepare-grozi-api.sh <site-folder-name> <release-id> <backend.tar.gz> <https://api-address> [<https://website-address>]
+#   [APP_NAME="Their Store" DB_NAME=... DB_USER=...] bash prepare-grozi-api.sh <site-folder-name> <release-id> <backend.tar.gz> <https://api-address> [<https://website-address>]
 #
 # Layout (the same as the shop's API uses, so nothing here is new to the account):
 #   ~/domains/<site>/public_html                      the document root: Laravel's public files + a small index.php
@@ -38,7 +38,7 @@ echo "== settings (.env, made once; the database password stays empty until set-
 if [ ! -f "$SHARED/.env" ]; then
   umask 077
   cat > "$SHARED/.env" <<EOF
-APP_NAME="Grozi"
+APP_NAME="${APP_NAME:-Grozi}"
 APP_ENV=production
 APP_KEY=
 APP_DEBUG=false
@@ -49,8 +49,8 @@ LOG_LEVEL=warning
 DB_CONNECTION=mysql
 DB_HOST=localhost
 DB_PORT=3306
-DB_DATABASE=u931810717_grozi_app
-DB_USERNAME=u931810717_grozi_user
+DB_DATABASE=${DB_NAME:-u931810717_grozi_app}
+DB_USERNAME=${DB_USER:-u931810717_grozi_user}
 DB_PASSWORD=
 SESSION_DRIVER=database
 SESSION_LIFETIME=120

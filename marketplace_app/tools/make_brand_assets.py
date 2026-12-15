@@ -23,14 +23,33 @@ GREEN = (27, 122, 27)      # the logo's deep green
 ORANGE = (245, 130, 32)    # the logo's orange
 TILE = (240, 248, 236)     # the soft green behind the bag
 WHITE = (255, 255, 255)
-BAG = Image.open(os.path.join(WEB, 'brand', 'grozi-mark.png')).convert('RGBA')
+
+# A customer build (tools/customer.mjs) points BRAND_JSON at a small file of overrides:
+#   {"name": "...", "tagline": "...", "background": "#RRGGBB", "featureBackground": "#RRGGBB", "mark": "path/to/mark.png"}
+# Without it, this is the Grozi set exactly as before.
+import json
+
+
+def _rgb(value, fallback):
+    if not value:
+        return fallback
+    value = value.lstrip('#')
+    return tuple(int(value[i:i + 2], 16) for i in (0, 2, 4))
+
+
+_OVERRIDE = {}
+if os.environ.get('BRAND_JSON'):
+    with open(os.environ['BRAND_JSON'], encoding='utf-8') as fh:
+        _OVERRIDE = json.load(fh)
+
+BAG = Image.open(_OVERRIDE.get('mark') or os.path.join(WEB, 'brand', 'grozi-mark.png')).convert('RGBA')
 
 APPS = {
     'main': dict(
-        name='Grozi',
-        tagline='Freshness at your doorstep',
-        background=TILE,
-        feature_background=GREEN,
+        name=_OVERRIDE.get('name', 'Grozi'),
+        tagline=_OVERRIDE.get('tagline', 'Freshness at your doorstep'),
+        background=_rgb(_OVERRIDE.get('background'), TILE),
+        feature_background=_rgb(_OVERRIDE.get('featureBackground'), GREEN),
         tag=None,
         tag_color=None,
     ),

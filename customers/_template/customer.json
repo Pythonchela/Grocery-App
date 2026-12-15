@@ -1,0 +1,23 @@
+{
+  "slug": "CHANGE-ME",
+  "name": "Customer Store Name",
+  "applicationId": "com.customer.store",
+  "tagline": "Fresh every day",
+  "apiBase": "https://api.customer-domain.com/api/v1",
+  "webBase": "https://customer-domain.com",
+  "version": "1.0.0+1",
+  "background": "#F0F8EC",
+  "featureBackground": "#1B7A1B",
+  "brand": {
+    "legalEntity": "Customer Legal Name",
+    "domain": "customer-domain.com",
+    "supportEmail": "support@customer-domain.com"
+  },
+  "googleServerClientId": "",
+  "googleWebClientId": "",
+  "notes": {
+    "playAccount": "the customer's own Play Console account (you are a user on it)",
+    "hosting": "where their API and website run",
+    "contact": "who to call"
+  }
+}
