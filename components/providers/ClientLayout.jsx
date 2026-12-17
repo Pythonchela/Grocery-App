@@ -61,7 +61,7 @@ function LayoutInner({ children }) {
                 )}
                 <span className="font-black text-xl text-ink">{brand.nameDisplay}<span className="text-danger">{brand.nameAccent}</span></span>
                 <p className="text-xs text-ink-subtle font-medium mt-2 leading-relaxed">
-                  India's trusted marketplace for authentic clothing, footwear, and lifestyle products.
+                  Fresh groceries and daily essentials, delivered to your door.
                 </p>
               </div>
             </div>
@@ -73,9 +73,6 @@ function LayoutInner({ children }) {
                 {[
                   {label:'New Arrivals', href:'/search?sort=newest'},
                   {label:'Best Sellers', href:'/search?sort=rating'},
-                  {label:'Ethnic Wear', href:'/category/ethnic-wear'},
-                  {label:'Footwear', href:'/category/footwear'},
-                  {label:'Electronics', href:'/category/electronics'},
                   {label:'Today\'s Deals', href:'/search'},
                 ].map(l=>(
                   <li key={l.label}><a href={l.href} className="hover:text-ink transition">{l.label}</a></li>

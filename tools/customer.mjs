@@ -7,6 +7,7 @@
  *   node tools/customer.mjs build <slug> [--aab] [--apk] [--debug] [--bump]
  *   node tools/customer.mjs build --dir <customer-repo-folder> --out <folder> [--aab] [--apk] [--debug]
  *   node tools/customer.mjs scaffold <slug> "<Store name>" <com.their.app> --core <owner/repo> --ref <tag> --to <folder>
+ *   node tools/customer.mjs web <slug | --dir folder> [--out folder]     the website, as a zip for hPanel
  *   node tools/customer.mjs list                                         every customer and its last build
  *
  * --dir builds a customer that lives in its own repository (see customer-template/). Their signing key
@@ -262,6 +263,117 @@ function cmdBuild(args) {
   log(`done: ${out}`);
 }
 
+// ─── web ────────────────────────────────────────────────────────────────────────
+// The website as this customer's: a throwaway copy with their name, logo, colours and API address, zipped
+// for upload to hPanel (Websites → their site → Node.js app). Nothing in the core is changed.
+const WEB_PARTS = ['app', 'components', 'lib', 'packages', 'public', 'data', 'package.json', 'package-lock.json', 'next.config.js', 'jsconfig.json', 'postcss.config.js'];
+
+function darker(hex, f = 0.82) {
+  return '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+function edit(file, pattern, replacement, what) {
+  writeFileSync(file, replaceOnce(readFileSync(file, 'utf8'), pattern, replacement, what));
+}
+
+// Visible "Grozi" / "Haatvia" text in the pages becomes the customer's name (capitalised words only, so
+// storage keys and event names such as haatvia_cart are left alone).
+function renameIn(path, name, appId) {
+  if (statSync(path).isDirectory()) { for (const n of readdirSync(path)) renameIn(join(path, n), name, appId); return; }
+  if (!/\.(js|jsx|mjs|json|txt)$/.test(path)) return;
+  const before = readFileSync(path, 'utf8');
+  const after = before.replace(/\b(Grozi|Haatvia)\b/g, () => name).replace(/\bGROZI\b/g, () => name.toUpperCase()).replace(/in\.haatvia\.food/g, () => appId);
+  if (after !== before) writeFileSync(path, after);
+}
+
+function cmdWeb(args) {
+  const folder = option(args, '--dir');
+  const outOpt = option(args, '--out');
+  let dir, c, slug;
+  if (folder) {
+    dir = resolve(folder);
+    if (!existsSync(join(dir, 'customer.json'))) die(`No customer.json in ${dir}.`);
+    c = readJson(join(dir, 'customer.json')); slug = c.slug;
+    customerDir(slug); // validates the short name
+  } else {
+    slug = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--out');
+    ({ dir, c } = load(slug));
+  }
+  const p = problems(dir, c, { forRelease: false });
+  if (!c.brand?.supportEmail) p.push('brand.supportEmail is empty; their privacy and contact pages need an address (never leave yours there)');
+  if (p.length) die(`customers/${slug} is not ready:\n - ` + p.join('\n - '));
+  const name = c.name.replace(/'/g, '’').replace(/["`\\<>{}$]/g, '');
+  const theme = c.theme || {};
+
+  const work = join(ROOT, '.customer-builds', `${slug}-web`);
+  rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  mkdirSync(work, { recursive: true });
+  log(`fresh working copy: ${work}`);
+  for (const part of WEB_PARTS) if (existsSync(join(ROOT, part))) cpSync(join(ROOT, part), join(work, part), { recursive: true, filter: (src) => !/[\\/](node_modules|\.next|dist)([\\/]|$)/.test(src) });
+
+  log('applying the customer to the copy');
+  const brand = join(work, 'packages', 'brand', 'index.js');
+  const fields = brandFields(slug, { ...c, name });
+  for (const k of ['name', 'nameUpper', 'nameDisplay', 'nameAccent', 'logoInitials', 'tagline', 'appStoreName', 'devDomain', 'legalEntity', 'domain', 'supportEmail', 'grievanceOfficer', 'walletName', 'loyaltyName', 'responseLabel']) {
+    edit(brand, new RegExp(`^(  ${k}: )'[^']*'`, 'm'), (_, a) => `${a}'${String(fields[k]).replace(/['\\]/g, '')}'`, `brand ${k}`);
+  }
+  edit(join(work, 'lib', 'legal.js'), /(NEXT_PUBLIC_LEGAL_EMAIL \|\| )'[^']*'/, `$1'${c.brand.supportEmail}'`, 'legal email');
+  edit(join(work, 'lib', 'legal.js'), /(NEXT_PUBLIC_LEGAL_SITE \|\| )'[^']*'/, `$1'${fields.domain}'`, 'legal site');
+  const tokens = join(work, 'packages', 'tokens', 'src', 'tokens.js');
+  if (theme.primary) edit(tokens, /(fresh: \{ soft: '#[0-9A-Fa-f]{6}', 500: )'#[0-9A-Fa-f]{6}', 600: '#[0-9A-Fa-f]{6}'/, (_, a) => `${a}'${theme.primary}', 600: '${darker(theme.primary)}'`, 'primary colour');
+  if (theme.highlight) edit(tokens, /(sun: +\{ 400: )'#[0-9A-Fa-f]{6}', 500: '#[0-9A-Fa-f]{6}'/, (_, a) => `${a}'${theme.highlight}', 500: '${darker(theme.highlight, 0.92)}'`, 'highlight colour');
+  if (theme.primary) edit(join(work, 'public', 'manifest.json'), /("theme_color": )"[^"]*"/, `$1"${theme.primary}"`, 'theme colour');
+
+  for (const part of ['app', 'components', 'lib', join('packages', 'brand'), join('public', 'manifest.json'), join('public', 'sw.js')]) {
+    if (existsSync(join(work, part))) renameIn(join(work, part), name, c.applicationId);
+  }
+
+  const site = (c.webBase || `https://${fields.domain}`).replace(/\/+$/, '');
+  const urls = ['/', '/search', '/about', '/contact', '/privacy', '/terms'].map((u) => `  <url><loc>${site}${u}</loc></url>`).join('\n');
+  writeFileSync(join(work, 'public', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+  writeFileSync(join(work, 'public', 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${site}/sitemap.xml\n`);
+  writeFileSync(join(work, '.env.production'), [
+    `NEXT_PUBLIC_API_URL=${c.apiBase}`, `NEXT_PUBLIC_LEGAL_NAME=${name}`, `NEXT_PUBLIC_LEGAL_SITE=${fields.domain}`,
+    `NEXT_PUBLIC_LEGAL_EMAIL=${c.brand.supportEmail}`, c.googleWebClientId ? `NEXT_PUBLIC_GOOGLE_CLIENT_ID=${c.googleWebClientId}` : ''].filter(Boolean).join('\n') + '\n');
+
+  log('logo and icons');
+  const tools = join(work, 'marketplace_app');
+  cpSync(join(ROOT, 'marketplace_app', 'tools'), join(tools, 'tools'), { recursive: true });
+  cpSync(join(ROOT, 'marketplace_app', 'assets', 'fonts'), join(tools, 'assets', 'fonts'), { recursive: true });
+  const brandJson = join(work, 'brand.json');
+  writeFileSync(brandJson, JSON.stringify({ name, tagline: c.tagline, background: c.background, featureBackground: c.featureBackground, mark: resolve(dir, 'mark.png') }));
+  run('python', ['tools/make_brand_assets.py'], { cwd: tools, env: { ...process.env, BRAND_JSON: brandJson } });
+  const art = (file, fallback) => (existsSync(join(dir, file)) ? join(dir, file) : join(dir, fallback));
+  copyFileSync(join(dir, 'mark.png'), join(work, 'public', 'brand', 'grozi-mark.png'));
+  copyFileSync(art('wordmark.png', 'mark.png'), join(work, 'public', 'brand', 'grozi-wordmark.png'));
+  copyFileSync(art('logo-full.png', 'mark.png'), join(work, 'public', 'brand', 'grozi-logo.png'));
+  rmSync(tools, { recursive: true, force: true });
+  rmSync(brandJson, { force: true });
+
+  if (args.includes('--check')) {
+    // A trial build with exactly the versions the server will install (package-lock), in the copy itself.
+    log('trial build: installing the locked packages in the copy');
+    run('npm', ['ci', '--no-audit', '--no-fund'], { cwd: work });
+    run('npm', ['run', 'build'], { cwd: work });
+    if (args.includes('--keep')) log(`trial build kept in ${work}`);
+  }
+
+  const out = outOpt ? resolve(outOpt) : join(ROOT, 'releases', slug, 'web');
+  mkdirSync(out, { recursive: true });
+  const zip = join(out, `${slug}-website.zip`);
+  log('zipping');
+  // Python writes the zip with forward slashes, which the Linux server needs.
+  const script = 'import os,sys,zipfile\nw,z=sys.argv[1],sys.argv[2]\nskip={"node_modules",".next"}\n' +
+    'with zipfile.ZipFile(z,"w",zipfile.ZIP_DEFLATED) as f:\n for r,d,fs in os.walk(w):\n  d[:]=[x for x in d if x not in skip and not os.path.islink(os.path.join(r,x))]\n' +
+    '  if os.path.normcase(r)==os.path.normcase(os.path.join(w,"packages","tokens","dist")): continue\n  for n in fs:\n   p=os.path.join(r,n); f.write(p, os.path.relpath(p,w).replace(os.sep,"/"))\n';
+  const zipper = join(ROOT, '.customer-builds', `zip-${slug}.py`);
+  writeFileSync(zipper, script);
+  const z = spawnSync('python', [zipper, work, zip], { stdio: 'inherit' });
+  rmSync(zipper, { force: true });
+  if (z.status !== 0) die('Could not write the zip.');
+  log(`done: ${zip}`);
+}
+
 // ─── list ───────────────────────────────────────────────────────────────────────
 function cmdList() {
   const dirs = readdirSync(CUSTOMERS).filter((d) => !d.startsWith('_') && statSync(join(CUSTOMERS, d)).isDirectory());
@@ -278,6 +390,6 @@ function cmdList() {
 }
 
 const [cmd, ...rest] = process.argv.slice(2);
-const commands = { new: cmdNew, scaffold: cmdScaffold, check: cmdCheck, build: cmdBuild, list: cmdList };
-if (!commands[cmd]) die('Commands: new, scaffold, check, build, list. See the top of tools/customer.mjs.');
+const commands = { new: cmdNew, scaffold: cmdScaffold, check: cmdCheck, build: cmdBuild, web: cmdWeb, list: cmdList };
+if (!commands[cmd]) die('Commands: new, scaffold, check, build, web, list. See the top of tools/customer.mjs.');
 commands[cmd](rest);

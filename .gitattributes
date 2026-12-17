@@ -1,0 +1,2 @@
+# Shell scripts run on Linux servers: keep Unix line endings on every computer.
+*.sh text eol=lf

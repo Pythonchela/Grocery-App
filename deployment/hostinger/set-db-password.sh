@@ -8,7 +8,8 @@ SITE="${1:?site folder name}"
 ENV="$HOME/domains/$SITE/deployment/shared/.env"
 [ -f "$ENV" ] || { echo "No .env at $ENV" >&2; exit 1; }
 
-read -r -s -p "Database password for u931810717_grozi_user: " PW; echo
+DBUSER=$(grep "^DB_USERNAME=" "$ENV" | cut -d= -f2-)
+read -r -s -p "Database password for $DBUSER: " PW; echo
 [ -n "$PW" ] || { echo "Nothing typed; nothing changed." >&2; exit 1; }
 
 # Only plain characters are accepted, so nothing has to be escaped in the .env file (quotes, dollar

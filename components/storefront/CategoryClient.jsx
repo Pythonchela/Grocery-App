@@ -160,8 +160,6 @@ export default function CategoryClient({ category, products }) {
           <ArrowLeft className="w-3.5 h-3.5" /> Home
         </Link>
         <span>/</span>
-        <Link href="/" className="hover:text-ink transition">Clothing</Link>
-        <span>/</span>
         <span className="text-ink font-black">{category.name}</span>
       </div>
 
